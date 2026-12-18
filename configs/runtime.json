@@ -1,0 +1,15 @@
+{
+  "generator": "Qwen/Qwen3-8B",
+  "selector": "runs/selector/merged",
+  "selector_temperature": 1.0,
+  "selector_max_tokens": 32768,
+  "device": "cuda",
+  "initial_cap": 4096,
+  "suffix_caps": [512, 1024, 2048],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "thinking_terminator": "</think>\n",
+  "horizon": 6,
+  "max_tokens": 16384,
+  "hard_cost_c0": 16
+}

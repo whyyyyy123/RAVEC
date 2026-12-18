@@ -1,0 +1,11 @@
+{
+  "learning_rate": 0.0003,
+  "weight_decay": 0.01,
+  "parent_batch_size": 21,
+  "epochs": 10,
+  "horizon": 6,
+  "centered_weight": 0.0,
+  "consistency_weight": 0.1,
+  "prices": [0, 0.005, 0.01, 0.02, 0.05],
+  "threads": 2
+}

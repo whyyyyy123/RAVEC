@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ravec"
+version = "0.1.0"
+description = "RAVEC controller, collection and evaluation"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6,<2.12", "numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+gpu = ["transformers>=4.57,<5", "peft>=0.17,<0.19", "accelerate>=1.10,<2", "safetensors>=0.5", "sentencepiece>=0.2"]
+
+[project.scripts]
+ravec = "ravec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
