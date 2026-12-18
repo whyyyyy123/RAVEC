@@ -7,11 +7,13 @@ used for checkpoint selection; a third disjoint calibration split fits temperatu
 import argparse
 import json
 from pathlib import Path
+
 import torch
-from torch.nn import functional as F
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from peft import LoraConfig, get_peft_model
-from ravec.cli import read_jsonl
+from torch.nn import functional as F
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+from ravec.records import read_jsonl
 
 
 def main():

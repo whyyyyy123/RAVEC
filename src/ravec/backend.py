@@ -1,15 +1,17 @@
 """Frozen dense generator with charged prefix replay and a separate outcome selector."""
 
 import torch
-from .actions import DenseOperations, format_answer
+
+from .answers import format_answer
+from .costs import DenseOperations
 
 
 class Backend:
     def __init__(self, config):
         from transformers import (
-            AutoTokenizer,
             AutoModelForCausalLM,
             AutoModelForSequenceClassification,
+            AutoTokenizer,
         )
 
         self.config = config

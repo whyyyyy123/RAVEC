@@ -2,7 +2,7 @@
 
 **Where to Recompute: Learning Recoverability for Compute-Efficient LLM Reasoning**
 
-RAVEC learns when to stop and which original assistant prefix and suffix budget to use next. The outcome selector scores each valid completion once. Supervision follows the answer selected from the updated pool, including accepted repairs and accepted errors. The implementation covers Section 4, Appendix C and the parent-centered objective in Appendix J.4.
+RAVEC learns when to stop and which original assistant prefix and suffix budget to use next. The outcome selector scores each valid completion once. Supervision follows the answer selected from the updated pool, including accepted repairs and accepted errors. The controller combines estimated repair and damage probabilities with a finite-horizon value model to score each feasible action.
 
 ## Quick check
 
@@ -83,3 +83,16 @@ The runtime retains token offsets near 25%, 50% and 75% plus the root. A padded 
 `decisions.jsonl` records returned answers, costs and traces. Grade `candidates.jsonl` offline and run `python scripts/aggregate_runs.py --decisions runs/test/decisions.jsonl --labels runs/test/labels.jsonl --output runs/test/summary.json` for paired question-cluster intervals against best-of-N. Additional policy names are `root` and `greedy`.
 
 Submit `scripts/collect.slurm`, `scripts/train.slurm` and `scripts/eval.slurm` with `sbatch` from the project root after activating the environment. Set `TASKS` for collection, `TRAIN_BANK`, `CALIBRATION_BANK` and `VALIDATION_BANK` for fitting, and `TASKS`, `CONTROLLER` and `PRICE` for evaluation. Use a distinct `RUN_OUTPUT` for each job.
+
+## Inspect controller decisions and costs
+
+```bash
+source scripts/env.sh
+python scripts/evaluate_controller.py --controller runs/controller/controller.pt \
+  --bank runs/validation/bank.pt
+python scripts/summarize_costs.py runs/test/decisions.jsonl
+```
+
+The controller report computes Brier scores and expected calibration error for reliability, repair and damage on their respective supported labels. Each parent contributes equal weight within its branch. The ranking diagnostic compares the highest predicted immediate gain with a uniform action on the same parent, averaging visits within each question first.
+
+The cost report groups traces by benchmark and method. It separates generation and prefix replay, endpoint features, selector calls and controller passes. Each component is divided by the total baseline cost in its group. The maximum accounting error measures the difference between the reconstructed and recorded charges per episode.

@@ -2,7 +2,8 @@
 
 import argparse
 from fractions import Fraction
-from ravec.cli import read_jsonl, write_jsonl
+
+from ravec.records import read_jsonl, write_jsonl
 
 
 def matches(answer, reference):

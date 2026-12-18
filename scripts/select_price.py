@@ -4,8 +4,10 @@ import argparse
 import json
 from collections import defaultdict
 from pathlib import Path
+
 import numpy as np
-from ravec.cli import read_jsonl
+
+from ravec.records import read_jsonl
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--decisions", nargs="+", required=True)

@@ -1,10 +1,14 @@
 """Online invariants in a finite scripted environment, without a model download."""
 
 import unittest
+
 import torch
-from ravec.model import Controller
-from ravec.runtime import Episode, run, expand
 from test_core import CharacterTokenizer
+
+from ravec.collection import expand
+from ravec.episode import Episode
+from ravec.model import Controller
+from ravec.runtime import run
 
 
 class FiniteBackend:

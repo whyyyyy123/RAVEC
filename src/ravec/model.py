@@ -1,8 +1,7 @@
-"""Controller architecture and same-parent probability objectives."""
+"""Controller architecture, prediction inputs and checkpoint I/O."""
 
 import torch
 from torch import nn
-from torch.nn import functional as F
 
 SCALARS = (
     "retained_fraction",
@@ -87,37 +86,6 @@ class Controller(nn.Module):
         }
 
 
-def parent_probability_loss(output, action_index, y0, y1, eta=0.2):
-    """One parent, equal actions, equal suffix replicates; r counted once.
-
-    Collection enumerates every feasible action and never subsamples by outcome.
-    """
-    logits = output["logits"]
-    y1 = y1.to(logits.dtype)
-    y0 = torch.as_tensor(y0, device=logits.device, dtype=logits.dtype)
-    loss = F.binary_cross_entropy_with_logits(logits[0, 0], y0)
-    if "valid" in output:
-        loss = loss * output["valid"][0]
-    groups, targets = [], []
-    for a in range(len(logits)):
-        mask = action_index == a
-        if not mask.any():
-            raise ValueError("A parent must retain support for every recorded action")
-        alpha = logits[a, 1].expand_as(y1[mask])
-        beta = logits[a, 2].expand_as(y1[mask])
-        branch = (1 - y0) * F.binary_cross_entropy_with_logits(
-            alpha, y1[mask], reduction="none"
-        ) + y0 * F.binary_cross_entropy_with_logits(beta, 1 - y1[mask], reduction="none")
-        groups.append(branch.mean())
-        targets.append((y1[mask] - y0).mean())
-    loss = loss + torch.stack(groups).mean()
-    if len(groups) > 1:
-        target = torch.stack(targets)
-        gain = output["gain"]
-        loss = loss + eta * ((gain - gain.mean()) - (target - target.mean())).square().mean()
-    return loss
-
-
 def load_controller(path, device="cpu"):
     record = torch.load(path, map_location=device, weights_only=True)
     model = Controller(record["width"]).to(device)
@@ -127,3 +95,14 @@ def load_controller(path, device="cpu"):
 
 def save_controller(model, path, **metadata):
     torch.save({"width": model.width, "state_dict": model.state_dict(), **metadata}, path)
+
+
+def predict(model, state, h=None, price=None, remaining=None):
+    scalar = state["scalars"].clone()
+    if remaining is not None:
+        scalar[:, 2] = remaining
+    if h is not None:
+        scalar[:, 3] = h
+    if price is not None:
+        scalar[:, 4] = price
+    return model(state["vectors"], scalar, state["valid"])
